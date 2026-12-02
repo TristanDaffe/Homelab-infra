@@ -36,3 +36,9 @@ postgresql_ha_client_networks:
 # Application databases: [{name, owner, password}], created through the
 # floating IP. Passwords come from SOPS (postgresql_ha_app_passwords).
 postgresql_ha_databases: []
+
+# Read-only role for backup tools (pg_dump of every database): LOGIN +
+# pg_read_all_data, created through the floating IP with the app databases.
+# Empty name = not created.
+postgresql_ha_backup_user: ""
+# postgresql_ha_backup_password: from SOPS

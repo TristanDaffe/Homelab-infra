@@ -26,3 +26,26 @@
   loop_control:
     label: "{{ item.name }}"
   run_once: true
+
+# Backup role: reads every table and sequence (pg_read_all_data, PG 14+) and
+# changes nothing; CONNECT on the databases comes from PUBLIC
+- name: Create the backup user
+  community.postgresql.postgresql_user:
+    name: "{{ postgresql_ha_backup_user }}"
+    password: "{{ postgresql_ha_backup_password }}"
+    login_host: "{{ postgresql_ha_vip }}"
+    login_user: postgres
+    login_password: "{{ postgresql_ha_superuser_password }}"
+  no_log: true
+  run_once: true
+  when: postgresql_ha_backup_user | length > 0
+
+- name: Let the backup user read all data
+  community.postgresql.postgresql_membership:
+    groups: [pg_read_all_data]
+    target_roles: ["{{ postgresql_ha_backup_user }}"]
+    login_host: "{{ postgresql_ha_vip }}"
+    login_user: postgres
+    login_password: "{{ postgresql_ha_superuser_password }}"
+  run_once: true
+  when: postgresql_ha_backup_user | length > 0

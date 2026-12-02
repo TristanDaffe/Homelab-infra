@@ -14,6 +14,10 @@
       - name: paperless
         owner: paperless
         password: "{{ postgresql_ha_app_passwords.paperless }}"
+    # Databasement (Homelab-k8S apps/databasement) dumps every database with
+    # it. Password: SOPS postgresql_ha_backup_password (group_vars), entered
+    # by hand in Databasement's UI
+    postgresql_ha_backup_user: databasement
 
   roles:
     - role: postgresql-ha

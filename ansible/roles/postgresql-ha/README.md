@@ -54,6 +54,7 @@ patronictl -c /etc/patroni/config.yml switchover   # move the leader on purpose
 | `postgresql_ha_etcd_data_dir` | `/var/lib/etcd/postgres-ha` | etcd data |
 | `postgresql_ha_etcd_initial_state` | `new` | `existing` when re-adding a member |
 | `postgresql_ha_databases` | `[]` | App databases `{name, owner, password}`, created through the floating IP (`--tags postgresql-ha-databases`) |
+| `postgresql_ha_backup_user` / `postgresql_ha_backup_password` | `""` / — | Read-only backup role (`pg_read_all_data`), created with the app databases when the name is set |
 
 ## Firewall (UFW)
 
@@ -64,7 +65,7 @@ patronictl -c /etc/patroni/config.yml switchover   # move the leader on purpose
 
 ## Not included (yet)
 
-- **Backups.** Replicas are not backups — add `pg_dump` / WAL archiving to the NAS.
+- **Backups.** Replicas are not backups. Daily `pg_dump`s are taken from outside by Databasement (Homelab-k8S `apps/databasement`) with `postgresql_ha_backup_user`; no WAL archiving (no point-in-time recovery).
 - **TLS** on etcd and the Patroni API (firewalled to the members instead).
 
 ## How the floating IP works
