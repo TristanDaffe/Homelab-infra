@@ -3,8 +3,9 @@
 # StorageClass nas-media, mounted with iocharset=utf8). Ubuntu's cloud kernel
 # ships nls_utf8 only in linux-modules-extra: without it that mount fails
 # (error 79), and without iocharset accented file names come out in Latin-1.
-# The package matches the running kernel: after a kernel upgrade and reboot,
-# rerun --tags k3s-nas before NAS volumes can mount. (The linux-image-extra-virtual
+# The package matches the running kernel, so a kernel upgrade followed by a
+# reboot loses it. The boot service below installs it for whatever kernel is
+# running; the apt task covers the first run. (The linux-image-extra-virtual
 # meta-package would track kernels, but pulls linux-firmware and desktop tools.)
 - name: Install the extra kernel modules for the running kernel (nls_utf8)
   ansible.builtin.apt:
@@ -12,3 +13,52 @@
     state: present
     update_cache: true
     cache_valid_time: 3600
+
+- name: Install the script that adds the extra modules for a new kernel
+  ansible.builtin.copy:
+    dest: /usr/local/sbin/k3s-modules-extra.sh
+    owner: root
+    group: root
+    mode: '0755'
+    content: |
+      #!/bin/sh
+      # Managed by Ansible (k3s role, nas.yaml). Installs linux-modules-extra
+      # for the running kernel when nls_utf8 is missing (NAS mounts, error 79).
+      set -eu
+      modinfo nls_utf8 >/dev/null 2>&1 && exit 0
+      export DEBIAN_FRONTEND=noninteractive
+      apt-get -o DPkg::Lock::Timeout=300 update -qq
+      apt-get -o DPkg::Lock::Timeout=300 install -y -q "linux-modules-extra-$(uname -r)"
+
+# Not ordered before k3s: k3s starts normally and kubelet retries the NAS
+# mounts until the module is there. Retries every minute for 15 minutes if
+# apt can't reach the mirror yet.
+- name: Install the boot service for the extra modules
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/k3s-modules-extra.service
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      # Managed by Ansible (k3s role, nas.yaml)
+      [Unit]
+      Description=Install linux-modules-extra for the running kernel (nls_utf8, NAS mounts)
+      Wants=network-online.target
+      After=network-online.target
+      StartLimitIntervalSec=900
+      StartLimitBurst=15
+
+      [Service]
+      Type=oneshot
+      ExecStart=/usr/local/sbin/k3s-modules-extra.sh
+      Restart=on-failure
+      RestartSec=60
+
+      [Install]
+      WantedBy=multi-user.target
+
+- name: Enable the boot service for the extra modules
+  ansible.builtin.systemd_service:
+    name: k3s-modules-extra.service
+    enabled: true
+    daemon_reload: true
