@@ -55,8 +55,11 @@ ansible-playbook -i configure/inventory-dev configure/kubernetes.yaml -e k3s_fet
   grab Longhorn's iSCSI disks), and the data disk `k3s_longhorn_disk` (scsi1 from
   proxmox-vm `data_disk_gb`) formatted ext4 once and mounted at `/var/lib/longhorn`.
 - NAS prerequisites (`--tags k3s-nas`): `linux-modules-extra-<running kernel>`
-  for `nls_utf8` (nas-media mounts with `iocharset=utf8`). Per kernel: rerun after
-  a kernel upgrade and reboot, or NAS volumes fail to mount (error 79).
+  for `nls_utf8` (nas-media mounts with `iocharset=utf8`). The package is per
+  kernel, so the role also installs `k3s-modules-extra.service`: at boot it
+  installs the package for the running kernel if `nls_utf8` is missing (retries
+  every minute for 15 minutes). Without it, NAS volumes fail to mount (error 79)
+  after a kernel upgrade and reboot.
 - `k3s_kube_apiserver_args` (config.yaml `kube-apiserver-arg`, servers): default
   30 s instead of 300 s before pods leave an unreachable/not-ready node. Applies
   to pods created afterwards. Config changes restart the servers one at a time
