@@ -29,7 +29,8 @@ Per-container config comes from the loop variable `ct` — full key list in `def
 
 ## Behavior notes
 
-- `state: present` only **creates**: changing `cores`/`memory`/`rootfs_gb` does not update an existing container (module limitation).
+- The role only **creates** containers (`update: false`, explicit: the module default became `true` in community.proxmox 1.0 and would rewrite every option of an existing container). Change an existing container by hand with `pct set`.
+- `state` (`started` default, or `stopped`) is the container's desired power state: retired containers kept for rollback use `stopped`.
 - `ct.ipconfig` must NOT carry an `ip=` prefix — the role adds it (`"192.168.1.10/24,gw=192.168.1.1"` or `"dhcp"`).
 
 ## Example

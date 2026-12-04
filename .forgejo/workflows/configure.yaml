@@ -69,10 +69,17 @@ jobs:
 
       # Neither step decrypts secrets or connects to the nodes
       - name: Syntax check
-        run: ansible-playbook -i configure/inventory configure/configure.yaml --syntax-check
+        run: |
+          ansible-playbook -i configure/inventory configure/configure.yaml --syntax-check
+          for p in kubernetes argocd postgresql-ha; do
+            ansible-playbook -i configure/inventory-dev "configure/$p.yaml" --syntax-check
+          done
+          ansible-playbook -i nodesetup/inventory nodesetup/nodesetup.yaml --syntax-check
 
       - name: ansible-lint
-        run: ansible-lint --offline configure/configure.yaml
+        run: >-
+          ansible-lint --offline configure/configure.yaml configure/kubernetes.yaml
+          configure/argocd.yaml configure/postgresql-ha.yaml nodesetup/nodesetup.yaml
 
   apply:
     needs: lint

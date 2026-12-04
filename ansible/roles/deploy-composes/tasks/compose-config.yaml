@@ -32,5 +32,6 @@
     owner: "{{ username }}"
     group: "{{ username }}"
     mode: "{{ item.mode | default('0600') }}"
+  diff: false
   loop: "{{ compose.config }}"
   when: compose.config is defined

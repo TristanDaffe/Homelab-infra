@@ -40,6 +40,7 @@
   ansible.builtin.command: "qm config {{ vm.vmid }}"
   register: vm_config
   changed_when: false
+  check_mode: false
   become: true
 
 # Proxmox can only grow disks: resizing to the current size errors out,
@@ -86,7 +87,7 @@
     vm.cpu is defined
     and vm_config.stdout is not search('^cpu: ' ~ (vm.cpu | regex_escape) ~ '$', multiline=True)
 
-- name: Start VM
+- name: Set the VM power state (vm.state, default started)
   community.proxmox.proxmox_kvm:
     api_host: "{{ proxmox_api_host }}"
     api_user: "{{ proxmox_api_user }}"
@@ -96,6 +97,6 @@
     validate_certs: "{{ proxmox_validate_certs }}"
     node: "{{ proxmox_node }}"
     vmid: "{{ vm.vmid }}"
-    state: started
+    state: "{{ vm.state | default('started') }}"
   delegate_to: localhost
   become: false

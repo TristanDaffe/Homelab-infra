@@ -122,6 +122,8 @@
     owner: postgres
     group: postgres
     mode: "0600"
+  # Holds the superuser and replication passwords: never show them in --diff
+  diff: false
   notify: Reload Patroni
 
 # At boot the packaged unit can start before the LXC's address exists; etcd

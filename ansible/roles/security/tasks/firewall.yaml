@@ -9,13 +9,15 @@
     rule: allow
     name: OpenSSH
 
-- name: Set default policies
+- name: Deny incoming connections by default
   community.general.ufw:
-    policy: "{{ item.policy }}"
-    direction: "{{ item.direction }}"
-  loop:
-    - {direction: incoming, policy: deny}
-    - {direction: outgoing, policy: allow}
+    default: deny
+    direction: incoming
+
+- name: Allow outgoing connections by default
+  community.general.ufw:
+    default: allow
+    direction: outgoing
 
 - name: Allow HTTP connections
   community.general.ufw:

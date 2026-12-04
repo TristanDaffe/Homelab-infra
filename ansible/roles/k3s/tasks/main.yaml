@@ -30,7 +30,7 @@
   tags: [k3s-firewall]
 
 # The official get.k3s.io script, downloaded to disk then run with a `creates:`
-# guard (same pattern as opkssh-server — no piping curl straight into a shell).
+# guard (no piping curl straight into a shell).
 - name: Download k3s install script
   ansible.builtin.get_url:
     url: https://get.k3s.io
@@ -64,11 +64,13 @@
       ansible.builtin.slurp:
         src: /var/lib/rancher/k3s/server/node-token
       register: k3s_node_token_raw
+      no_log: true
 
     # Set on the server host so the agent play can read it via hostvars.
     - name: Expose join token as a fact
       ansible.builtin.set_fact:
         k3s_token: "{{ k3s_node_token_raw.content | b64decode | trim }}"
+      no_log: true
 
     - name: Fetch kubeconfig to the controller
       when: k3s_fetch_kubeconfig | bool
@@ -77,12 +79,14 @@
           ansible.builtin.slurp:
             src: /etc/rancher/k3s/k3s.yaml
           register: k3s_kubeconfig_raw
+          no_log: true
 
         - name: Write kubeconfig locally (server URL rewritten to the node IP)
           ansible.builtin.copy:
             dest: "{{ k3s_kubeconfig_local_path }}"
             content: "{{ k3s_kubeconfig_raw.content | b64decode | replace('127.0.0.1', k3s_control_node) }}"
             mode: '0600'
+          no_log: true
           delegate_to: localhost
           become: false
 

@@ -26,6 +26,8 @@
     owner: "{{ username }}"
     group: "{{ username }}"
     mode: '0600'
+  # Compose files embed secrets: never show them in --diff
+  diff: false
   loop: "{{ docker.composes }}"
 
 - name: Create networks

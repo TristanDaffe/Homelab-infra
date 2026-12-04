@@ -28,6 +28,7 @@ vms:
     disk_gb: 128
     ciuser: susu
     autostart: false
+    state: stopped
     ipconfig0: ip=192.168.129.125/23,gw=192.168.128.1
 
 # --- LXC containers on this node -----------------------------------------
@@ -59,6 +60,7 @@ lxc_containers:
     ipconfig: "192.168.129.124/23,gw=192.168.128.1"
     privileged: false
     autostart: false
+    state: stopped
     features:
       - nesting=1
     enable_tun: true

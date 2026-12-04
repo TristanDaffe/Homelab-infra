@@ -1,22 +1,22 @@
 ---
-- name: Configure provisioned nodes
+# One play per host group: a role only reaches the hosts of its group, even
+# when the playbook runs without --limit. Order matters: monitoring runs after
+# docker (Alloy joins the docker group, which the docker role creates).
+- name: Base configuration of every node
   hosts: all
   become: true
-
   roles:
     - role: security
       tags: [security]
 
-    # - role: opkssh-server
-    #   tags: [opkssh-server]
-
     - role: tailscale
       tags: [tailscale]
+      when: "'Tailscale' in group_names"
 
-    - role: monitoring
-      tags: [monitoring]
-      when: "'Monitoring' in groups"
-
+- name: Docker hosts
+  hosts: docker_hosts
+  become: true
+  roles:
     - role: docker
       tags: [docker]
 
@@ -28,3 +28,10 @@
 
     - role: docker-maintenance
       tags: [docker-maintenance]
+
+- name: Monitoring agents
+  hosts: Monitoring
+  become: true
+  roles:
+    - role: monitoring
+      tags: [monitoring]

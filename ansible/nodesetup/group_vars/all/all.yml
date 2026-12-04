@@ -56,8 +56,10 @@ lxc_nameserver: 192.168.129.47
 # OWN file. Running the whole playbook handles every node in one pass.
 #
 # vm entry fields:  name, vmid, cores, memory (MB), disk_gb, data_disk_gb, ciuser,
-#                   autostart, ipconfig0 ("ip=<cidr>,gw=<gw>" or "ip=dhcp")
+#                   autostart, state (started|stopped, default started),
+#                   ipconfig0 ("ip=<cidr>,gw=<gw>" or "ip=dhcp")
 # lxc entry fields: hostname, ctid, cores, memory, rootfs_gb, ipconfig,
-#                   privileged, autostart, features[], enable_tun,
+#                   privileged, autostart, state (started|stopped, default
+#                   started), features[], enable_tun,
 #                   enable_igpu, nas_mounts[], template
 # =========================================================================

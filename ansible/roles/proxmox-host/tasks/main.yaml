@@ -13,6 +13,6 @@
   when: proxmox_host_nic_offload_off | length > 0
   tags: [proxmox-host, nic]
 
-- name: iGPU subgid for unprivileged LXC
+- name: Map the iGPU groups for unprivileged LXCs (subgid)
   ansible.builtin.import_tasks: igpu.yaml
   tags: [proxmox-host, igpu]

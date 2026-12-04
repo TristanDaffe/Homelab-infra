@@ -25,6 +25,7 @@
   loop: "{{ postgresql_ha_databases }}"
   loop_control:
     label: "{{ item.name }}"
+  no_log: true
   run_once: true
 
 # Backup role: reads every table and sequence (pg_read_all_data, PG 14+) and

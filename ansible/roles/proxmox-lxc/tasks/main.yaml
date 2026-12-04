@@ -1,7 +1,9 @@
 ---
 
-# Note: `state: present` only creates — it does not update an existing
-# container's cores/memory/disk (community.proxmox limitation).
+# Creates the container only. `update` defaults to true since
+# community.proxmox 1.0: it would rewrite every option of an existing
+# container on each run (net0 without hwaddr, rootfs, swap), invisibly in check
+# mode. Existing containers are changed by hand (`pct set`).
 - name: Create LXC container
   community.proxmox.proxmox:
     api_host: "{{ proxmox_api_host }}"
@@ -33,6 +35,7 @@
     onboot: "{{ ct.autostart | default(omit) }}"
     startup: "{{ ct.startup | default(omit) }}"
     state: present
+    update: false
     netif:
       net0: "name=eth0,bridge={{ proxmox_bridge }},type=veth,link_down=0,{{ 'ip=dhcp' if ct.ipconfig == 'dhcp' else 'ip=' ~ ct.ipconfig }}"
   delegate_to: localhost
@@ -141,7 +144,7 @@
         insertafter: EOF
       loop: "{{ ct.nas_mounts }}"
 
-- name: Start LXC container
+- name: Set the container power state (ct.state, default started)
   community.proxmox.proxmox:
     api_host: "{{ proxmox_api_host }}"
     api_user: "{{ proxmox_api_user }}"
@@ -151,6 +154,6 @@
     validate_certs: "{{ proxmox_validate_certs }}"
     vmid: "{{ ct.ctid }}"
     node: "{{ proxmox_node }}"
-    state: started
+    state: "{{ ct.state | default('started') }}"
   delegate_to: localhost
   become: false
