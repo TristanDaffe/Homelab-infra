@@ -29,7 +29,9 @@
     ide:
       ide2: "{{ proxmox_storage | default(proxmox_snippets_storage) }}:cloudinit,format=raw"
     scsi:
-      scsi0: "{{ vm.storage | default(proxmox_storage | default('local-lvm')) }}:0,import-from=/var/lib/vz/template/iso/{{ ubuntu_cloudimg_filename }}"
+      # discard=on: blocks freed in the guest (fstrim.timer) go back to the
+      # thin pool; without it the pool only ever fills (pve-dev-2, 2026-12-06)
+      scsi0: "{{ vm.storage | default(proxmox_storage | default('local-lvm')) }}:0,import-from=/var/lib/vz/template/iso/{{ ubuntu_cloudimg_filename }},discard=on"
     boot: "order=scsi0;ide2"
     state: present
   delegate_to: localhost
