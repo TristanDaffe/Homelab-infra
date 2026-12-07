@@ -52,6 +52,16 @@
     mode: "0600"
   register: k3s_apiserver_config
 
+# Extra kubelet flags, every node (k3s_kubelet_args)
+- name: Set kubelet arguments
+  ansible.builtin.lineinfile:
+    path: /etc/rancher/k3s/config.yaml
+    regexp: '^kubelet-arg:'
+    line: "kubelet-arg: {{ k3s_kubelet_args | to_json }}"
+    create: true
+    mode: "0600"
+  register: k3s_kubelet_config
+
 - name: Remember whether the resolver changed (CoreDNS restart play)
   ansible.builtin.set_fact:
     k3s_resolv_changed: "{{ k3s_resolv_file is changed or k3s_resolv_config is changed }}"
@@ -67,7 +77,8 @@
 # drop the etcd quorum.
 - name: Restart k3s to apply the config
   when: >-
-    (k3s_resolv_changed | bool or k3s_disable_config is changed or k3s_apiserver_config is changed)
+    (k3s_resolv_changed | bool or k3s_disable_config is changed or k3s_apiserver_config is changed
+     or k3s_kubelet_config is changed)
     and k3s_binary.stat.exists
   throttle: 1
   ansible.builtin.shell: |

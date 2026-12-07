@@ -53,6 +53,15 @@ k3s_service_cidr: 10.43.0.0/16
 k3s_api_allowed_sources:
   - 192.168.128.0/23
 
+# kubelet flags (every node, config.yaml). Image garbage collection: the kubelet
+# deletes unused images once the disk holding them passes the high threshold,
+# down to the low one (defaults 85/80). Old versions pile up after every image
+# update; on the 40 GB root disks they filled the overcommitted thin pool of
+# pve-dev-2 (2026-12-06). low must stay below high.
+k3s_kubelet_args:
+  - image-gc-high-threshold=75
+  - image-gc-low-threshold=65
+
 # Pull the cluster kubeconfig back to the Ansible controller after install,
 # rewriting 127.0.0.1 -> the control node IP so it works remotely.
 k3s_fetch_kubeconfig: false
