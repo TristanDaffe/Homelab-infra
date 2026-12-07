@@ -61,3 +61,6 @@ ansible-playbook -i configure/inventory-dev configure/kubernetes.yaml -e k3s_fet
   30 s instead of 300 s before pods leave an unreachable/not-ready node. Applies
   to pods created afterwards. Config changes restart the servers one at a time
   (`--tags k3s-config`), each waiting for its API before the next.
+- `k3s_kubelet_args` (config.yaml `kubelet-arg`, every node): image garbage
+  collection from 75 % disk use down to 65 % (kubelet defaults 85/80). Unused
+  images of old versions otherwise fill the 40 GB root disks. Also `--tags k3s-config`.
