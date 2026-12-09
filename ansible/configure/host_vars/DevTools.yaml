@@ -16,6 +16,12 @@ nas:
   pgid: 1000
 
 #######################
+# Databasement
+#######################
+
+databasement_token: "{{ databasement.devtools_token }}"
+
+#######################
 # Docker
 #######################
 

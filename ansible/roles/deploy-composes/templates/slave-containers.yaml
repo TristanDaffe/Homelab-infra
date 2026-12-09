@@ -10,8 +10,13 @@ services:
       - /var/lib/docker/volumes:/var/lib/docker/volumes
     ports:
       - "{{ services_ip }}:9001:9001"
-    labels:
-      - wud.tag.include=^\d+\.\d+\.\d+$$
+
+  databasement-agent:
+    image: davidcrty/databasement:1.11
+    restart: unless-stopped
+    environment:
+      DATABASEMENT_URL: "{{ databasement.url }}"
+      DATABASEMENT_AGENT_TOKEN: "{{ databasement_token }}"
 
   socket-proxy:
     image: linuxserver/socket-proxy:3.4.9

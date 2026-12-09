@@ -13,6 +13,12 @@ nas:
   puid: 1000
 
 #######################
+# Databasement
+#######################
+
+databasement_token: "{{ databasement.media_token }}"
+
+#######################
 # Docker
 #######################
 
@@ -21,7 +27,7 @@ docker:
   # without it the deploy-composes cleanup and stack retirement are skipped
   cleanup: true
   docker_dir: "/docker"
-  igpu_group: 104  
+  igpu_group: 104
   domain: autostack.ovh
   subdomain: "media"
   cert_resolver: "ovh"
