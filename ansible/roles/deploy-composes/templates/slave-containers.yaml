@@ -1,7 +1,7 @@
 services:
 
   portainer-agent:
-    image: portainer/agent:3.1.0
+    image: portainer/agent:3.2.0
     restart: unless-stopped
     environment:
       - TZ={{ timezone }}
