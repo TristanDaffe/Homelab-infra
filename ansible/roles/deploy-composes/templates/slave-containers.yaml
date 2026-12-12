@@ -12,7 +12,7 @@ services:
       - "{{ services_ip }}:9001:9001"
 
   databasement-agent:
-    image: davidcrty/databasement:1.11
+    image: davidcrty/databasement:1.12
     restart: unless-stopped
     environment:
       DATABASEMENT_URL: "{{ databasement.url }}"
