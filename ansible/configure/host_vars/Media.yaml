@@ -53,6 +53,7 @@ docker:
         - jellyfin/config
         - jellyfin/cache
         - immich/data
+        - immich/cache
         - immich/model-cache
         - immich/postgres
         - tailscale

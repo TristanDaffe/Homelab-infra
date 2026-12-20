@@ -7,9 +7,6 @@
     - role: security
       tags: [security]
 
-    # - role: opkssh-server
-    #   tags: [opkssh-server]
-
     - role: tailscale
       tags: [tailscale]
 
@@ -19,9 +16,13 @@
 
     - role: docker
       tags: [docker]
+      when: "'Docker' in groups"
 
     - role: deploy-composes
       tags: [deploy-composes]
+      when: "'Docker' in groups
+            and docker.composes is defined
+            and docker.composes | length > 0"
 
     - role: recap
       tags: [recap]

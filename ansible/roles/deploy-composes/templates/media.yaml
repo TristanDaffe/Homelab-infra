@@ -1,6 +1,6 @@
 {# Server and machine-learning must run the same version. Renovate updates this
    via immich-server's tags (the ML repo has too many tags for GHCR to list). #}
-{% set immich_version = "v3.4.3" %}
+{% set immich_version = "v4.0.0" %}
 services:
 
 ############
@@ -116,6 +116,7 @@ services:
       - TZ={{ timezone }}
     volumes:
       - "{{ docker.docker_dir }}/volumes/immich/data:/data"
+      - "{{ docker.docker_dir }}/volumes/immich/cache:/cache"
       - /etc/localtime:/etc/localtime:ro
     depends_on:
       - redis
@@ -147,7 +148,7 @@ services:
       - immich
 
   database:
-    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0
     environment:
       POSTGRES_PASSWORD: "{{ immich.db_password }}"
       POSTGRES_USER: "{{ immich.db_user }}"

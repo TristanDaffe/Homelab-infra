@@ -10,5 +10,8 @@ Lxc
 [Tailscale:children]
 Lxc
 
+[Docker:children]
+Lxc
+
 [Lxc:vars]
 ansible_ssh_user=susu

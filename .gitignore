@@ -3,9 +3,12 @@ secret.*
 !secret.*.sops.yaml
 !secret.*.sops.yml
 .vscode
+.ansible
 *.drawio.bkp
 .DS_Store
 .claude
+AGENTS.md 
+CLAUDE.md
 
 # Fetched kubeconfigs — contain cluster-admin credentials, never commit
 k3s-kubeconfig.yaml
