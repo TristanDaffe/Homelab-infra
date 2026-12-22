@@ -19,13 +19,15 @@
         - "{{ k3s_cluster_cidr }}"
         - "{{ k3s_service_cidr }}"
 
-    - name: Allow flannel VXLAN and the kubelet between cluster nodes
+    - name: Allow flannel VXLAN, the kubelet and node-exporter between cluster nodes
       community.general.ufw:
         rule: allow
         port: "{{ item.0.port }}"
         proto: "{{ item.0.proto }}"
         from_ip: "{{ hostvars[item.1].ansible_host }}"
-      loop: "{{ [{'port': '8472', 'proto': 'udp'}, {'port': '10250', 'proto': 'tcp'}] | product(groups['k3s'] | default([])) | list }}"
+      # 9100: kube-prometheus-stack's node-exporter (hostNetwork); Prometheus
+      # reaches the other nodes through their LAN address.
+      loop: "{{ [{'port': '8472', 'proto': 'udp'}, {'port': '10250', 'proto': 'tcp'}, {'port': '9100', 'proto': 'tcp'}] | product(groups['k3s'] | default([])) | list }}"
       loop_control:
         label: "{{ item.0.port }}/{{ item.0.proto }} from {{ item.1 }}"
 
