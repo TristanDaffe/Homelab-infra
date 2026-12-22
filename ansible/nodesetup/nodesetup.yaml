@@ -18,8 +18,12 @@
 
   tasks:
     - name: Provision each VM
+      # Tags on a dynamic include don't reach the role's tasks: `apply` passes
+      # them down, otherwise --tags proxmox-vm skips the whole role
       ansible.builtin.include_role:
         name: proxmox-vm
+        apply:
+          tags: [proxmox-vm]
       loop: "{{ vms | default([]) }}"
       loop_control:
         loop_var: vm
@@ -29,6 +33,8 @@
     - name: Provision each LXC container
       ansible.builtin.include_role:
         name: proxmox-lxc
+        apply:
+          tags: [proxmox-lxc]
       loop: "{{ lxc_containers | default([]) }}"
       loop_control:
         loop_var: ct
