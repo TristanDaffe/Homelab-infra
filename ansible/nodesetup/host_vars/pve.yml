@@ -20,21 +20,18 @@ cifs_mounts:
 # --- VMs on this node ----------------------------------------------------
 vms:
   # Retired 2026-11-27 (services moved to DevTools and k3s); shut down, kept
-  # for rollback. proxmox-vm only creates: onboot was turned off by hand
-  - name: master
-    vmid: 125
-    memory: 12288
-    cores: 3
-    disk_gb: 128
-    ciuser: susu
-    autostart: false
-    ipconfig0: ip=192.168.129.125/23,gw=192.168.128.1
+  # for rollback. Commented out so nodesetup runs on pve don't start it again
+  # - name: master
+  #   vmid: 125
+  #   memory: 12288
+  #   cores: 3
+  #   disk_gb: 128
+  #   ciuser: susu
+  #   autostart: false
+  #   ipconfig0: ip=192.168.129.125/23,gw=192.168.128.1
 
-  # Hermes Agent playground (configure/hermes.yaml). pve isn't in the
-  # [proxmox] group (a plain run would start Master and Tools): provision it
-  # alone with
-  #   ansible-playbook -i nodesetup/inventory nodesetup/nodesetup.yaml \
-  #     -e nodesetup_hosts=pve -e '{"nodesetup_guests": ["hermes"]}' --tags proxmox-vm
+  # Hermes Agent playground (configure/hermes.yaml). Provision with
+  #   ansible-playbook -i nodesetup/inventory nodesetup/nodesetup.yaml --limit pve --tags proxmox-vm
   - name: hermes
     vmid: 126
     cores: 4
@@ -65,20 +62,20 @@ lxc_containers:
         mp_index: 1
 
   # Retired 2026-11-21 (apps moved to k3s); stopped, kept for rollback.
-  # proxmox-lxc only creates: apply onboot by hand (pct set 224 --onboot 0)
-  - hostname: tools
-    ctid: 224
-    memory: 8192
-    cores: 3
-    rootfs_gb: 24
-    ipconfig: "192.168.129.124/23,gw=192.168.128.1"
-    privileged: false
-    autostart: false
-    features:
-      - nesting=1
-    enable_tun: true
-    enable_igpu: false
-    nas_mounts:
-      - src: /mnt/pve/wd2/mac-mini
-        dst: /media
-        mp_index: 1
+  # Commented out so nodesetup runs on pve don't start it again (onboot 0 by hand)
+  # - hostname: tools
+  #   ctid: 224
+  #   memory: 8192
+  #   cores: 3
+  #   rootfs_gb: 24
+  #   ipconfig: "192.168.129.124/23,gw=192.168.128.1"
+  #   privileged: false
+  #   autostart: false
+  #   features:
+  #     - nesting=1
+  #   enable_tun: true
+  #   enable_igpu: false
+  #   nas_mounts:
+  #     - src: /mnt/pve/wd2/mac-mini
+  #       dst: /media
+  #       mp_index: 1

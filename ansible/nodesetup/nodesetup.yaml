@@ -1,22 +1,12 @@
 ---
 - name: Configure Proxmox host and provision VMs and LXC containers
-  # Default: the dev cluster. Prod: -e nodesetup_hosts=pve (see inventory)
-  hosts: "{{ nodesetup_hosts | default('proxmox') }}"
+  hosts: proxmox
   become: true
   gather_facts: false
 
   # ubuntu_cloudimg_filename comes from roles/proxmox-host/defaults (derived
   # from ubuntu_lts_image_url) — no play-level copy needed.
   pre_tasks:
-    # Prod also defines the retired Master and Tools: provisioning them would
-    # start them again, so a prod run must name its guests
-    - name: Require nodesetup_guests when targeting prod
-      ansible.builtin.assert:
-        that: nodesetup_guests is defined
-        fail_msg: "Targeting {{ inventory_hostname }}: pass -e '{\"nodesetup_guests\": [\"<name>\"]}'"
-      when: "'proxmox_prod' in group_names"
-      tags: [always]
-
     - name: Resolve local SSH public key for cloud-init
       ansible.builtin.set_fact:
         ssh_public_key: "{{ lookup('file', lookup('env','HOME') + '/.ssh/id_rsa.pub') }}"
@@ -30,8 +20,7 @@
     - name: Provision each VM
       ansible.builtin.include_role:
         name: proxmox-vm
-      # nodesetup_guests (optional): only the guests with these names
-      loop: "{{ vms | default([]) | selectattr('name', 'in', nodesetup_guests | default(vms | default([]) | map(attribute='name'))) | list }}"
+      loop: "{{ vms | default([]) }}"
       loop_control:
         loop_var: vm
         label: "{{ vm.name }}"
@@ -40,7 +29,7 @@
     - name: Provision each LXC container
       ansible.builtin.include_role:
         name: proxmox-lxc
-      loop: "{{ lxc_containers | default([]) | selectattr('hostname', 'in', nodesetup_guests | default(lxc_containers | default([]) | map(attribute='hostname'))) | list }}"
+      loop: "{{ lxc_containers | default([]) }}"
       loop_control:
         loop_var: ct
         label: "{{ ct.hostname }}"
