@@ -7,6 +7,11 @@
 # Run every node:   ansible-playbook -i inventory nodesetup.yaml
 # One node only:    ansible-playbook -i inventory nodesetup.yaml --limit pve-k8s
 [proxmox]
-# pve
+# pve: not here on purpose: a plain run would start the retired Master and Tools
 pve-k8s
 pve-dev
+
+# Prod node, only targeted explicitly: -e nodesetup_hosts=pve, with
+# -e '{"nodesetup_guests": [...]}' to provision only the named guests
+[proxmox_prod]
+pve

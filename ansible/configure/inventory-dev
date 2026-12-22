@@ -4,11 +4,16 @@
 [docker_hosts]
 DevTools ansible_host=192.168.129.129
 
-[docker_hosts:vars]
+# Hermes Agent playground (VM 126 on prod pve), configure/hermes.yaml
+[agent_hosts]
+hermes ansible_host=192.168.129.126
+
+[agent_hosts:vars]
 ansible_ssh_user=susu
 
 [Tailscale:children]
 docker_hosts
+agent_hosts
 
 [Monitoring:children]
 docker_hosts

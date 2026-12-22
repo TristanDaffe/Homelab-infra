@@ -1,0 +1,84 @@
+---
+- name: Install the system packages Hermes needs
+  ansible.builtin.apt:
+    name: "{{ hermes_apt_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Read the Hermes user's home directory
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ hermes_user }}"
+
+- name: Set the Hermes user's home
+  ansible.builtin.set_fact:
+    hermes_home_dir: "{{ ansible_facts.getent_passwd[hermes_user][4] }}"
+
+- name: Install the coding-agent CLIs
+  ansible.builtin.shell:
+    cmd: "set -o pipefail && {{ item.install }}"
+    executable: /bin/bash
+    creates: "{{ hermes_home_dir }}/{{ item.creates }}"
+  become: true
+  become_user: "{{ hermes_user }}"
+  environment:
+    HOME: "{{ hermes_home_dir }}"
+  loop: "{{ hermes_cli_tools }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Download the Hermes installer
+  ansible.builtin.get_url:
+    url: "{{ hermes_install_url }}"
+    dest: /tmp/hermes-install.sh
+    mode: "0755"
+  when: not ansible_check_mode
+
+- name: Install Hermes Agent
+  ansible.builtin.command:
+    argv: "{{ ['bash', '/tmp/hermes-install.sh', '--channel', hermes_install_channel] + hermes_install_args }}"
+    creates: "{{ hermes_home_dir }}/.local/bin/hermes"
+  become: true
+  become_user: "{{ hermes_user }}"
+  environment:
+    HOME: "{{ hermes_home_dir }}"
+
+- name: Install the Hermes-managed tool binaries
+  ansible.builtin.command:
+    argv: ["{{ hermes_home_dir }}/.local/bin/hermes", "pm", "install", "{{ item }}"]
+  become: true
+  become_user: "{{ hermes_user }}"
+  environment:
+    HOME: "{{ hermes_home_dir }}"
+  loop: "{{ hermes_pm_packages }}"
+  register: hermes_pm_install
+  changed_when: "'already installed' not in hermes_pm_install.stdout | lower"
+
+- name: Set the Hermes secrets in ~/.hermes/.env
+  ansible.builtin.lineinfile:
+    path: "{{ hermes_home_dir }}/.hermes/.env"
+    regexp: "^{{ item.key }}="
+    line: "{{ item.key }}={{ item.value }}"
+    create: true
+    owner: "{{ hermes_user }}"
+    mode: "0600"
+  loop: "{{ hermes_env | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  no_log: true
+
+- name: Check the installation
+  ansible.builtin.command:
+    argv: ["{{ hermes_home_dir }}/.local/bin/hermes", "--version"]
+  become: true
+  become_user: "{{ hermes_user }}"
+  environment:
+    HOME: "{{ hermes_home_dir }}"
+  register: hermes_version
+  changed_when: false
+  when: not ansible_check_mode
+
+- name: Show the installed version
+  ansible.builtin.debug:
+    msg: "{{ hermes_version.stdout | default('check mode') }}"

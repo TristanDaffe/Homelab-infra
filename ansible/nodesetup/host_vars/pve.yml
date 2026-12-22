@@ -30,6 +30,21 @@ vms:
     autostart: false
     ipconfig0: ip=192.168.129.125/23,gw=192.168.128.1
 
+  # Hermes Agent playground (configure/hermes.yaml). pve isn't in the
+  # [proxmox] group (a plain run would start Master and Tools): provision it
+  # alone with
+  #   ansible-playbook -i nodesetup/inventory nodesetup/nodesetup.yaml \
+  #     -e nodesetup_hosts=pve -e '{"nodesetup_guests": ["hermes"]}' --tags proxmox-vm
+  - name: hermes
+    vmid: 126
+    cores: 4
+    cpu: host                           # recent Python/Node wheels need x86-64-v2
+    memory: 8192
+    disk_gb: 64
+    ciuser: susu
+    autostart: true
+    ipconfig0: ip=192.168.129.126/23,gw=192.168.128.1
+
 # --- LXC containers on this node -----------------------------------------
 lxc_containers:
   - hostname: media

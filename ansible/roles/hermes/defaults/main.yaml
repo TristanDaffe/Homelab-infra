@@ -1,0 +1,42 @@
+---
+# User that owns and runs Hermes (its home holds ~/.hermes and ~/.local/bin)
+hermes_user: "{{ ansible_user | default(ansible_ssh_user) }}"
+
+# Hermes Agent installer (clones the repo, gets uv/Python, publishes the
+# `hermes` launcher in ~/.local/bin). It only runs when the launcher is missing:
+# update afterwards with `hermes update` on the VM.
+hermes_install_url: "https://hermes-agent.nousresearch.com/install.sh"
+hermes_install_channel: stable            # stable | main
+hermes_install_args:
+  - --non-interactive                     # no provider wizard: run `hermes setup` by hand
+  - --skip-computer-use                   # headless server, no desktop to drive
+  - --no-gateway-service                  # run by hand for now; `hermes gateway install` later
+
+# Tool binaries managed by Hermes' package manager (`hermes pm install <name>`)
+hermes_pm_packages: []
+
+# System packages Hermes and the coding agents rely on
+hermes_apt_packages:
+  - git
+  - curl
+  - ca-certificates
+  - build-essential
+  - libatomic1                            # Node.js fetched by Hermes needs it
+  - python3-venv
+  - tmux                                  # interactive spawning of agents
+  - ripgrep
+  - jq
+  - unzip
+
+# Coding-agent CLIs installed for hermes_user. `creates` makes each install
+# run once; update them with their own updater (`claude update`, …).
+hermes_cli_tools:
+  - name: claude-code
+    install: "curl -fsSL https://claude.ai/install.sh | bash"
+    creates: ".local/bin/claude"
+
+# Extra entries for ~/.hermes/.env (API keys…), e.g. from SOPS:
+#   hermes_env:
+#     ANTHROPIC_API_KEY: "{{ hermes_secrets.anthropic_api_key }}"
+# Written with no_log; existing other keys in the file are left alone.
+hermes_env: {}

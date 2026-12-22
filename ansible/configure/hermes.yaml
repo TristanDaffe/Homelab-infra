@@ -1,0 +1,23 @@
+---
+# Hermes playground VM (prod pve, VM 126): the usual base configuration, then
+# Hermes Agent and the coding-agent CLIs (roles/hermes). Run by hand, CI never
+# applies inventory-dev:
+#   ansible-playbook -i configure/inventory-dev configure/hermes.yaml
+# The VM itself: nodesetup (see nodesetup/host_vars/pve.yml).
+
+- name: Configure the Hermes playground
+  hosts: agent_hosts
+  become: true
+
+  roles:
+    - role: security
+      tags: [security]
+
+    - role: tailscale
+      tags: [tailscale]
+
+    - role: hermes
+      tags: [hermes]
+
+    - role: recap
+      tags: [recap]

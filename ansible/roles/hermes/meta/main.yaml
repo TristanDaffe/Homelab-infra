@@ -1,0 +1,13 @@
+---
+dependencies: []
+
+galaxy_info:
+  role_name: hermes
+  author: tristand
+  description: Install Hermes Agent and the coding-agent CLIs it drives (Claude Code…) for one user.
+  license: MIT
+  min_ansible_version: "2.15"
+  platforms:
+    - name: Ubuntu
+      versions: [noble]
+  galaxy_tags: [ai, agent]
