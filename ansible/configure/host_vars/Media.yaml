@@ -50,6 +50,8 @@ docker:
       volumes:
         - calibre-web
         - calibre-web-2
+        - audiobookshelf/config
+        - audiobookshelf/metadata
         - jellyfin/config
         - jellyfin/cache
         - immich/data

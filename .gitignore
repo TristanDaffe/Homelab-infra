@@ -7,8 +7,9 @@ secret.*
 *.drawio.bkp
 .DS_Store
 .claude
-AGENTS.md 
+AGENTS.md
 CLAUDE.md
+.ansible
 
 # Fetched kubeconfigs — contain cluster-admin credentials, never commit
 k3s-kubeconfig.yaml

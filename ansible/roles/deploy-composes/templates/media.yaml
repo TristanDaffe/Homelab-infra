@@ -50,6 +50,30 @@ services:
       - "traefik.http.routers.calibre-web-maman.entrypoints=web"
 
 ############
+# Audiobookshelf
+############
+
+  audiobookshelf:
+    image: ghcr.io/advplyr/audiobookshelf:3.0.0
+    volumes:
+      # These volumes are needed to keep your library persistent
+      # and allow media to be accessed by the ABS server.
+      - "{{ docker.docker_dir }}/audiobookshelf/config:/config"
+      - "{{ docker.docker_dir }}/audiobookshelf/metadata:/metadata"
+      - "{{ nas.mount }}/books/audiobooks:/audiobooks"
+      - "{{ nas.mount }}/books/podcasts:/podcasts"
+    environment:
+      - TZ={{ timezone }}
+    networks:
+      - proxy_network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.services.audiobookshelf.loadbalancer.server.port=80"
+      - "traefik.http.routers.audiobookshelf.rule=Host(`audiobook.{{ local_domain }}`)"
+      - "traefik.http.routers.audiobookshelf.entrypoints=web"
+    restart: unless-stopped
+
+############
 # Tailscale Funnel Sidecar
 ############
 
