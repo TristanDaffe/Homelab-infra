@@ -54,7 +54,7 @@ services:
 ############
 
   audiobookshelf:
-    image: ghcr.io/advplyr/audiobookshelf:3.0.0
+    image: ghcr.io/advplyr/audiobookshelf:3.0.1
     volumes:
       # These volumes are needed to keep your library persistent
       # and allow media to be accessed by the ABS server.
