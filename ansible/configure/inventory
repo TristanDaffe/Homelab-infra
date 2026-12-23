@@ -1,17 +1,50 @@
+# Every host except DevTools (configure/inventory-dev).
+# CI applies configure.yaml here on each merge to main, limited to Media by
+# default (.forgejo/workflows/configure.yaml); the k3s and Postgres hosts are
+# configured by hand (kubernetes.yaml, postgresql-ha.yaml, configure.yaml --limit).
+
 [Lxc]
 Media ansible_host=192.168.129.123
 
+[Lxc:vars]
+ansible_ssh_user=susu
+
 [docker_hosts:children]
-Lxc
-
-[Monitoring:children]
-Lxc
-
-[Tailscale:children]
 Lxc
 
 [Docker:children]
 Lxc
 
-[Lxc:vars]
+[postgres_ha]
+postgres-pve ansible_host=192.168.129.133
+postgres-pve-dev ansible_host=192.168.129.134
+postgres-pve-dev-2 ansible_host=192.168.129.135
+
+[postgres_ha:vars]
+ansible_ssh_user=root
+
+# All three are servers (embedded etcd, quorum 2 of 3) and run workloads.
+# The first one bootstraps the cluster (--cluster-init); the others join it.
+[k3s_server]
+k8s-1 ansible_host=192.168.129.130
+k8s-2 ansible_host=192.168.129.131
+k8s-3 ansible_host=192.168.129.138
+
+[k3s_agent]
+
+[k3s:children]
+k3s_server
+k3s_agent
+
+[k3s:vars]
 ansible_ssh_user=susu
+
+[Tailscale:children]
+Lxc
+k3s
+
+# node_exporter + Alloy (monitoring role), scraped/collected by the k3s monitoring
+# stack; the Postgres LXCs' firewall is managed by the postgresql-ha role
+[Monitoring:children]
+Lxc
+postgres_ha

@@ -3,9 +3,9 @@
 # The first bootstraps the cluster, the others join it in the same play; the
 # optional k3s_agent hosts join afterwards. Then Argo CD: configure/argocd.yaml.
 #
-# Run from ansible/ (the k3s_* groups live in the dev inventory):
-#   ansible-playbook -i configure/inventory-dev configure/kubernetes.yaml
-#   ansible-playbook -i configure/inventory-dev configure/kubernetes.yaml -e k3s_fetch_kubeconfig=true
+# Run from ansible/ (the k3s_* groups live in configure/inventory):
+#   ansible-playbook -i configure/inventory configure/kubernetes.yaml
+#   ansible-playbook -i configure/inventory configure/kubernetes.yaml -e k3s_fetch_kubeconfig=true
 
 - name: Install k3s servers
   hosts: k3s_server

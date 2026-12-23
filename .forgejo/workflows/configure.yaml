@@ -28,8 +28,8 @@ on:
         description: 'Ansible tags (comma-separated)'
         default: 'all'
       limit:
-        description: 'Host limit'
-        default: 'all'
+        description: 'Host limit (k3s/Postgres need their keys in SSH_KNOWN_HOSTS first)'
+        default: 'Media'
 
 # No `concurrency:` group: on Forgejo 16 queued runs in a group were never released
 # once the running one finished (2026-10-20), deadlocking every PR and deploy.
@@ -112,7 +112,7 @@ jobs:
       - name: Run configure playbook
         env:
           TAGS: ${{ inputs.tags || 'all' }}
-          LIMIT: ${{ inputs.limit || 'all' }}
+          LIMIT: ${{ inputs.limit || 'Media' }}
         run: |
           ansible-playbook -i configure/inventory configure/configure.yaml \
             --tags "$TAGS" --limit "$LIMIT"

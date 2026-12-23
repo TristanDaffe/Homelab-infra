@@ -1,38 +1,14 @@
+# DevTools only (Forgejo + its CI runner, Infisical, Renovate…). Kept out of
+# configure/inventory so CI never configures the machine it runs on.
+
 [docker_hosts]
 DevTools ansible_host=192.168.129.129
 
-[postgres_ha]
-postgres-pve ansible_host=192.168.129.133
-postgres-pve-dev ansible_host=192.168.129.134
-postgres-pve-dev-2 ansible_host=192.168.129.135
-
-[postgres_ha:vars]
-ansible_ssh_user=root
+[docker_hosts:vars]
+ansible_ssh_user=susu
 
 [Tailscale:children]
 docker_hosts
 
-# node_exporter + Alloy (monitoring role), scraped/collected by the k3s monitoring
-# stack; the Postgres LXCs' firewall is managed by the postgresql-ha role
 [Monitoring:children]
 docker_hosts
-postgres_ha
-
-# All three are servers (embedded etcd, quorum 2 of 3) and run workloads.
-# The first one bootstraps the cluster (--cluster-init); the others join it.
-[k3s_server]
-k8s-1 ansible_host=192.168.129.130
-k8s-2 ansible_host=192.168.129.131
-k8s-3 ansible_host=192.168.129.138
-
-[k3s_agent]
-
-[k3s:children]
-k3s_server
-k3s_agent
-
-[k3s:vars]
-ansible_ssh_user=susu
-
-[docker_hosts:vars]
-ansible_ssh_user=susu

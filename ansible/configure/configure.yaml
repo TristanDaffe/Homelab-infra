@@ -3,24 +3,32 @@
   hosts: all
   become: true
 
+  # Each role runs only on the hosts of its group (group_names = this host's
+  # groups; `groups` would only test that the group exists somewhere, which put
+  # node_exporter on the k3s nodes on 2026-12-09).
   roles:
+    # The Postgres LXCs are root-managed Debian without sudo: the user/sudo and
+    # SSH hardening would lock root out, and their packages and firewall come
+    # from postgresql-ha.yaml
     - role: security
       tags: [security]
+      when: "'postgres_ha' not in group_names"
 
     - role: tailscale
       tags: [tailscale]
+      when: "'Tailscale' in group_names"
 
     - role: monitoring
       tags: [monitoring]
-      when: "'Monitoring' in groups"
+      when: "'Monitoring' in group_names"
 
     - role: docker
       tags: [docker]
-      when: "'Docker' in groups"
+      when: "'Docker' in group_names"
 
     - role: deploy-composes
       tags: [deploy-composes]
-      when: "'Docker' in groups
+      when: "'Docker' in group_names
             and docker.composes is defined
             and docker.composes | length > 0"
 
@@ -29,3 +37,4 @@
 
     - role: docker-maintenance
       tags: [docker-maintenance]
+      when: "'Docker' in group_names"
