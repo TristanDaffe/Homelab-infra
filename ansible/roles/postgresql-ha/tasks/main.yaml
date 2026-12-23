@@ -10,6 +10,18 @@
       postgresql_ha_superuser_password / postgresql_ha_replication_password
       in the SOPS secrets.
 
+# The members are managed as root (no sudo on Debian): root gets the same keys
+# as the user on the other hosts, including forgejo-ci for the CI apply
+- name: Authorize the admin and CI SSH keys for root
+  ansible.posix.authorized_key:
+    user: root
+    key: "{{ item }}"
+    state: present
+  loop: "{{ ssh_authorized_keys }}"
+  loop_control:
+    label: "{{ item.split(' ')[-1] }}"
+  tags: [postgresql-ha-ssh]
+
 # ---------------------------------------------------------------------------
 # 1. Install PostgreSQL, Patroni and etcd
 # ---------------------------------------------------------------------------

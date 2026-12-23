@@ -1,7 +1,7 @@
 # Every host except DevTools (configure/inventory-dev).
-# CI applies configure.yaml here on each merge to main, limited to Media by
-# default (.forgejo/workflows/configure.yaml); the k3s and Postgres hosts are
-# configured by hand (kubernetes.yaml, postgresql-ha.yaml, configure.yaml --limit).
+# CI applies configure.yaml to every host here on each merge to main
+# (.forgejo/workflows/configure.yaml); kubernetes.yaml and postgresql-ha.yaml
+# are run by hand.
 
 [Lxc]
 Media ansible_host=192.168.129.123

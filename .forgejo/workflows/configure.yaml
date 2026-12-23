@@ -7,7 +7,9 @@
 # Required repo secrets (apply job only):
 #   SOPS_AGE_KEY     CI age private key (one of the recipients in .sops.yaml)
 #   SSH_PRIVATE_KEY  CI deploy key; its public half is in ssh_authorized_keys
-#   SSH_KNOWN_HOSTS  output of: ssh-keyscan 192.168.129.123
+#   SSH_KNOWN_HOSTS  output of: ssh-keyscan 192.168.129.123 192.168.129.130
+#                    192.168.129.131 192.168.129.138 192.168.129.133 192.168.129.134
+#                    192.168.129.135 (every host in configure/inventory)
 #
 # Never add --diff: compose templates contain secrets and the diff would print them.
 name: configure
@@ -28,8 +30,8 @@ on:
         description: 'Ansible tags (comma-separated)'
         default: 'all'
       limit:
-        description: 'Host limit (k3s/Postgres need their keys in SSH_KNOWN_HOSTS first)'
-        default: 'Media'
+        description: 'Host limit'
+        default: 'all'
 
 # No `concurrency:` group: on Forgejo 16 queued runs in a group were never released
 # once the running one finished (2026-10-20), deadlocking every PR and deploy.
@@ -112,7 +114,7 @@ jobs:
       - name: Run configure playbook
         env:
           TAGS: ${{ inputs.tags || 'all' }}
-          LIMIT: ${{ inputs.limit || 'Media' }}
+          LIMIT: ${{ inputs.limit || 'all' }}
         run: |
           ansible-playbook -i configure/inventory configure/configure.yaml \
             --tags "$TAGS" --limit "$LIMIT"
