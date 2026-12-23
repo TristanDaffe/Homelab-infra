@@ -29,9 +29,6 @@ vms:
   #   ciuser: susu
   #   autostart: false
   #   ipconfig0: ip=192.168.129.125/23,gw=192.168.128.1
-
-  # Hermes Agent playground (configure/hermes.yaml). Provision with
-  #   ansible-playbook -i nodesetup/inventory nodesetup/nodesetup.yaml --limit pve --tags proxmox-vm
   - name: hermes
     vmid: 126
     cores: 4
