@@ -19,7 +19,7 @@ services:
       DATABASEMENT_AGENT_TOKEN: "{{ databasement_token }}"
 
   socket-proxy:
-    image: linuxserver/socket-proxy:3.4.9
+    image: linuxserver/socket-proxy:3.4.10
     restart: unless-stopped
     environment:
       - CONTAINERS=1
