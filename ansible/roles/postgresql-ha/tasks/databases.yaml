@@ -49,3 +49,25 @@
     login_password: "{{ postgresql_ha_superuser_password }}"
   run_once: true
   when: postgresql_ha_backup_user | length > 0
+
+# Monitoring role: statistics only (pg_monitor), no access to table data
+- name: Create the monitoring user
+  community.postgresql.postgresql_user:
+    name: "{{ postgresql_ha_monitor_user }}"
+    password: "{{ postgresql_ha_monitor_password }}"
+    login_host: "{{ postgresql_ha_vip }}"
+    login_user: postgres
+    login_password: "{{ postgresql_ha_superuser_password }}"
+  no_log: true
+  run_once: true
+  when: postgresql_ha_monitor_user | length > 0
+
+- name: Give the monitoring user pg_monitor
+  community.postgresql.postgresql_membership:
+    groups: [pg_monitor]
+    target_roles: ["{{ postgresql_ha_monitor_user }}"]
+    login_host: "{{ postgresql_ha_vip }}"
+    login_user: postgres
+    login_password: "{{ postgresql_ha_superuser_password }}"
+  run_once: true
+  when: postgresql_ha_monitor_user | length > 0

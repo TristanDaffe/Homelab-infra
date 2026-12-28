@@ -18,6 +18,9 @@
     # it. Password: SOPS postgresql_ha_backup_password (group_vars), entered
     # by hand in Databasement's UI
     postgresql_ha_backup_user: databasement
+    # The hermes VM's daily health report (replication, lag, sizes).
+    # Password: SOPS postgresql_ha_monitor_password, also in ~/.homelab on the VM
+    postgresql_ha_monitor_user: hermes_monitor
 
   roles:
     - role: postgresql-ha

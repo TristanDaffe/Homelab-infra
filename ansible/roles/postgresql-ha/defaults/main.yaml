@@ -42,3 +42,8 @@ postgresql_ha_databases: []
 # Empty name = not created.
 postgresql_ha_backup_user: ""
 # postgresql_ha_backup_password: from SOPS
+
+# Read-only monitoring role: LOGIN + pg_monitor (pg_stat_replication, sizes,
+# activity; no table data). Empty name = not created.
+postgresql_ha_monitor_user: ""
+# postgresql_ha_monitor_password: from SOPS
