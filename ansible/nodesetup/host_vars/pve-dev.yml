@@ -1,6 +1,6 @@
 ---
 ############
-# Dev tools node
+# Dev node pve-dev: DevTools, k3s server k8s-3, Postgres HA member postgres-pve-dev
 ############
 
 # --- Connection ----------------------------------------------------------
@@ -20,7 +20,7 @@ proxmox_storage: vm-dev
 #   proxmox_api_token_id:     "root@pam!ansible"
 #   proxmox_api_token_secret: "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
 
-# --- No NAS / no LXC on this node ----------------------------------------
+# --- No NAS mount; LXC containers on this node ---------------------------
 cifs_mounts: []
 lxc_containers:
   - hostname: postgres-pve-dev
@@ -33,18 +33,9 @@ lxc_containers:
     privileged: false
     autostart: true
 
-  - hostname: postgres-pve
-    ctid: 225
-    template: "{{ debian_lxc_template }}"
-    memory: 4096
-    cores: 2
-    rootfs_gb: 64
-    ipconfig: "192.168.129.133/23,gw=192.168.128.1"
-    privileged: false
-    autostart: true
 # --- VMs on this node ----------------------------------------------------
 # cloud-init injects your ~/.ssh/id_rsa.pub automatically. VMIDs are
-# cluster-wide unique — keep them clear of prod (125 / 223 / 224).
+# cluster-wide unique (one cluster with pve since 2026-12-31).
 vms:
   - name: DevTools
     vmid: 129
@@ -56,7 +47,7 @@ vms:
     autostart: true
     ipconfig0: "ip=192.168.129.129/23,gw=192.168.128.1"
 
-  # Third k3s server (embedded etcd quorum); smaller: DevTools shares the host
+  # k3s server (embedded etcd quorum); smaller: DevTools shares the host
   - name: k8s-3
     vmid: 132
     cores: 2

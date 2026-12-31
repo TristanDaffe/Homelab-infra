@@ -1,6 +1,6 @@
 ---
 ############
-# Dev node 2 (pve-dev-2): k3s servers k8s-1 + k8s-2, one Postgres HA member
+# Dev node 2 (pve-dev-2): k3s server k8s-2, Postgres HA member postgres-pve-dev-2
 ############
 
 # --- Connection ----------------------------------------------------------
@@ -35,20 +35,9 @@ lxc_containers:
 
 # --- VMs on this node ----------------------------------------------------
 # cloud-init injects your ~/.ssh/id_rsa.pub automatically. VMIDs are
-# cluster-wide unique — keep them clear of prod (125 / 223 / 224).
+# cluster-wide unique (one cluster with pve since 2026-12-31).
 vms:
-  # k3s servers (embedded etcd); k8s-3 is on pve-dev. All three run workloads.
-  - name: k8s-1
-    vmid: 130
-    cores: 3
-    cpu: host
-    memory: 14336                       # MB
-    disk_gb: 40
-    data_disk_gb: 60                    # scsi1, mounted at /var/lib/longhorn
-    ciuser: susu
-    autostart: true
-    ipconfig0: "ip=192.168.129.130/23,gw=192.168.128.1"
-
+  # k3s server (embedded etcd); k8s-1 is on pve, k8s-3 on pve-dev
   - name: k8s-2
     vmid: 131
     cores: 3
